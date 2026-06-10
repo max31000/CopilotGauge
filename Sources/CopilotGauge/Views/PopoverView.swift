@@ -19,6 +19,9 @@ struct PopoverView: View {
             statusSection
 
             Divider()
+            settingsSection
+
+            Divider()
             footer
         }
         .padding(16)
@@ -155,14 +158,43 @@ struct PopoverView: View {
         }
     }
 
-    private var footer: some View {
-        HStack {
-            Button("Refresh") {
-                Task { await appState.refresh() }
+    private var settingsSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Launch at login", isOn: Binding(
+                get: { appState.launchAtLogin },
+                set: { appState.setLaunchAtLogin($0) }
+            ))
+            if let error = appState.launchAtLoginError {
+                Text(error)
+                    .font(.caption2)
+                    .foregroundStyle(.red)
             }
-            Spacer()
-            Button("Sign out") { appState.signOut() }
-            Button("Quit") { NSApplication.shared.terminate(nil) }
+            Toggle("Notify when quota is low", isOn: Binding(
+                get: { appState.lowQuotaNotificationsEnabled },
+                set: { appState.setLowQuotaNotificationsEnabled($0) }
+            ))
+        }
+        .toggleStyle(.switch)
+        .font(.caption)
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Button("Refresh") {
+                    Task { await appState.refresh() }
+                }
+                Spacer()
+                Button("Copy diagnostics") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(appState.diagnosticsText(), forType: .string)
+                }
+            }
+            HStack {
+                Spacer()
+                Button("Sign out") { appState.signOut() }
+                Button("Quit") { NSApplication.shared.terminate(nil) }
+            }
         }
         .font(.caption)
     }

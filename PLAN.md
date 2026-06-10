@@ -269,6 +269,19 @@ Tasks:
 (turn Wi-Fi off) → backoff observable in diagnostics, UI shows stale, Wi-Fi on →
 recovers within one backoff cycle.
 
+**G5 result (partial, rest deferred to Phase 6 QA):** implemented backoff via a new
+pure `BackoffPolicy` (1→2→4→8→16 min, capped, never busy-loops) with 3 dedicated
+Swift Testing tests (24 total now passing); `NSWorkspace.didWakeNotification` triggers
+`refresh()`; `SMAppService.mainApp` toggle + `UNUserNotificationCenter` low-quota
+notification (gated per reset period via UserDefaults) wired into `AppState` and
+exposed as two toggles in `PopoverView`, plus a "Copy diagnostics" button backed by
+an in-memory ring buffer (token/Authorization header never logged). `make test` and
+`make app` both green; app runs without crashing with the new UI.
+Deferred to Phase 6's manual QA checklist (which already has a login-item test, #11):
+actually flipping "Launch at login" (registers a real login item in the user's
+System Settings — a system-state change) and the Wi-Fi-off/on backoff/stale/recovery
+walkthrough (disruptive to the whole machine). Both need the user at the keyboard.
+
 ---
 
 ### Phase 6 — Final QA, docs, install
