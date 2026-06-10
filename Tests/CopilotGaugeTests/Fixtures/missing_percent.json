@@ -1,0 +1,15 @@
+{
+  "login": "max31000",
+  "copilot_plan": "business",
+  "quota_reset_date": "2026-07-01",
+  "quota_reset_date_utc": "2026-07-01T00:00:00.000Z",
+  "quota_snapshots": {
+    "premium_interactions": {
+      "quota_id": "premium_interactions",
+      "unlimited": false,
+      "has_quota": true,
+      "remaining": 200,
+      "entitlement": 1000
+    }
+  }
+}

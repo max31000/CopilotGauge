@@ -7,7 +7,7 @@ run:
 	swift run
 
 test:
-	swift test
+	bash scripts/test.sh
 
 app:
 	bash scripts/make_app.sh

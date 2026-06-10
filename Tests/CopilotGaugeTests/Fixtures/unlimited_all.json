@@ -1,0 +1,32 @@
+{
+  "login": "max31000",
+  "copilot_plan": "enterprise",
+  "quota_reset_date": "2026-07-01",
+  "quota_reset_date_utc": "2026-07-01T00:00:00.000Z",
+  "quota_snapshots": {
+    "chat": {
+      "percent_remaining": 100.0,
+      "quota_id": "chat",
+      "unlimited": true,
+      "has_quota": true,
+      "remaining": 0,
+      "entitlement": 0
+    },
+    "completions": {
+      "percent_remaining": 100.0,
+      "quota_id": "completions",
+      "unlimited": true,
+      "has_quota": true,
+      "remaining": 0,
+      "entitlement": 0
+    },
+    "premium_interactions": {
+      "percent_remaining": 100.0,
+      "quota_id": "premium_interactions",
+      "unlimited": true,
+      "has_quota": true,
+      "remaining": 0,
+      "entitlement": 0
+    }
+  }
+}

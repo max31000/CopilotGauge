@@ -9,6 +9,16 @@ Follow it literally, phase by phase. Do not skip gates. Do not invent alternativ
 APIs or architectures. When something fails, use the Failure Playbook (§8) before
 improvising.
 
+**Environment quirk (resolved, don't re-debug):** this machine has only Xcode
+Command Line Tools, no full Xcode app, so `XCTest.framework` is unavailable and
+plain `swift test` fails with "XCTest not available". All tests use the **Swift
+Testing** framework (`import Testing`, `@Test`, `#expect`/`#require`) instead of
+XCTest. `Package.swift` is `swift-tools-version: 6.0`. Always run tests via
+`make test` (→ `scripts/test.sh`), never bare `swift test` — the script adds the
+framework search path and a build-dir symlink Swift Testing needs to run without
+Xcode. If `make test` ever fails with an XCTest/Testing-framework linkage error,
+re-read `scripts/test.sh`'s comments before changing anything.
+
 ---
 
 ## 0. Verified facts (do not re-research, already confirmed 2026-06-10)

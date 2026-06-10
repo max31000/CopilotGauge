@@ -1,0 +1,29 @@
+{
+  "login": "max31000",
+  "copilot_plan": "enterprise",
+  "quota_reset_date": "2026-07-01",
+  "quota_reset_date_utc": "2026-07-01T00:00:00.000Z",
+  "some_brand_new_top_level_field": { "nested": [1, 2, 3] },
+  "quota_snapshots": {
+    "premium_interactions": {
+      "overage_count": 0,
+      "overage_permitted": true,
+      "percent_remaining": 42.5,
+      "quota_id": "premium_interactions",
+      "quota_remaining": 1700.0,
+      "unlimited": false,
+      "has_quota": true,
+      "token_based_billing": true,
+      "remaining": 1700,
+      "entitlement": 4000,
+      "a_field_added_in_a_future_api_version": "ignore me"
+    },
+    "future_quota_kind": {
+      "quota_id": "future_quota_kind",
+      "unlimited": false,
+      "has_quota": true,
+      "remaining": 5,
+      "entitlement": 10
+    }
+  }
+}
