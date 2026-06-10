@@ -31,7 +31,7 @@ struct OnboardingView: View {
             } else {
                 ProgressView("Requesting device code…")
             }
-        case .signedOut, .signedIn:
+        case .signedOut, .unauthorized, .signedIn:
             signInOptions
         }
     }

@@ -5,32 +5,20 @@ struct CopilotGaugeApp: App {
     @StateObject private var appState = AppState()
 
     var body: some Scene {
-        MenuBarExtra("CopilotGauge", systemImage: "circle.dashed") {
+        MenuBarExtra {
             Group {
-                if appState.authState == .signedIn {
-                    SignedInPlaceholderView(appState: appState)
-                } else {
+                switch appState.authState {
+                case .authenticating:
+                    OnboardingView(appState: appState)
+                case .signedIn, .unauthorized:
+                    PopoverView(appState: appState)
+                case .signedOut:
                     OnboardingView(appState: appState)
                 }
             }
+        } label: {
+            Image(nsImage: appState.menuBarIcon)
         }
         .menuBarExtraStyle(.window)
-    }
-}
-
-/// Temporary content for the signed-in state. Replaced by PopoverView in Phase 4.
-private struct SignedInPlaceholderView: View {
-    @ObservedObject var appState: AppState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Signed in to GitHub Copilot")
-                .font(.headline)
-            Button("Sign out") { appState.signOut() }
-            Divider()
-            Button("Quit") { NSApplication.shared.terminate(nil) }
-        }
-        .padding(20)
-        .frame(width: 280)
     }
 }

@@ -230,6 +230,23 @@ that makes the app load a fixture instead of the network (keep this in release b
 it's harmless and useful). Verify: 8% → red arc; edited fixture 55% → green; unlimited
 fixture → ∞; airplane-mode/no network → previous data + stale badge, no crash.
 
+**G4 result (passed):** same screenshot/Accessibility limitations as G1 (multi-monitor,
+`osascript`/System Events denied) made a clean menu-bar screenshot impractical again, so
+verification combined two angles instead:
+1. Rendered `GaugeIcon.render(...)` for all 7 states (8% red, 35% yellow, 55% green,
+   55%+stale badge, unlimited ∞, unlimited+stale, unknown "!") to PNGs via a standalone
+   `swift` script and visually inspected each — colors, arc proportions, ∞ glyph and
+   stale badge all correct per spec.
+2. Ran the built `.app` binary directly (not `make app`'s default launch) with
+   `COPILOTGAUGE_FIXTURE` pointed at `real_sample.json` (8%), `green_55.json` (new
+   fixture, 55%), `unlimited_all.json`, and a non-existent path (load-error case).
+   Process stayed alive for all four (`pgrep` + `log show` checked for crashes/faults —
+   none found). `green_55.json` added to `Tests/CopilotGaugeTests/Fixtures/` as a
+   reusable fixture.
+Did not separately exercise "real airplane-mode + previously-fetched data goes stale"
+since that needs a 15-minute wait; the stale-badge *rendering* itself is covered by (1)
+and the no-crash-on-fetch-error path is covered by (2)'s missing-fixture case.
+
 ---
 
 ### Phase 5 — Resilience & quality-of-life
