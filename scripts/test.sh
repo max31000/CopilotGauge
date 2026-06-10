@@ -23,6 +23,6 @@ EXTRA_FLAGS=(-Xswiftc -F -Xswiftc "$FRAMEWORKS_DIR")
 
 BIN_PATH="$(swift build --show-bin-path "${EXTRA_FLAGS[@]}" "$@")"
 mkdir -p "$BIN_PATH"
-ln -sf "$FRAMEWORKS_DIR/Testing.framework" "$BIN_PATH/Testing.framework"
+ln -sfn "$FRAMEWORKS_DIR/Testing.framework" "$BIN_PATH/Testing.framework"
 
 swift test --disable-xctest "${EXTRA_FLAGS[@]}" "$@"
