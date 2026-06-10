@@ -1,0 +1,66 @@
+{
+  "_comment": "Real response from GET https://api.github.com/copilot_internal/user captured 2026-06-10 with an Enterprise seat token. Secrets and tracking ids redacted. This is the ground-truth fixture for parser tests.",
+  "login": "max31000",
+  "access_type_sku": "copilot_enterprise_seat_quota",
+  "analytics_tracking_id": "REDACTED",
+  "assigned_date": "2026-03-16T16:20:35+05:00",
+  "can_signup_for_limited": false,
+  "chat_enabled": true,
+  "cli_enabled": true,
+  "copilot_plan": "enterprise",
+  "organization_login_list": ["dodocopilotenterprise"],
+  "organization_list": [{ "login": "dodocopilotenterprise", "name": null }],
+  "endpoints": {
+    "api": "https://api.enterprise.githubcopilot.com",
+    "origin-tracker": "https://origin-tracker.enterprise.githubcopilot.com",
+    "proxy": "https://proxy.enterprise.githubcopilot.com",
+    "telemetry": "https://telemetry.enterprise.githubcopilot.com"
+  },
+  "can_upgrade_plan": false,
+  "quota_reset_date": "2026-07-01",
+  "quota_reset_date_utc": "2026-07-01T00:00:00.000Z",
+  "quota_snapshots": {
+    "chat": {
+      "overage_count": 0,
+      "overage_permitted": false,
+      "percent_remaining": 100.0,
+      "quota_id": "chat",
+      "quota_remaining": 0.0,
+      "unlimited": true,
+      "timestamp_utc": "2026-06-10T12:01:14.062Z",
+      "has_quota": true,
+      "quota_reset_at": 0,
+      "token_based_billing": true,
+      "remaining": 0,
+      "entitlement": 0
+    },
+    "completions": {
+      "overage_count": 0,
+      "overage_permitted": false,
+      "percent_remaining": 100.0,
+      "quota_id": "completions",
+      "quota_remaining": 0.0,
+      "unlimited": true,
+      "timestamp_utc": "2026-06-10T12:01:14.062Z",
+      "has_quota": true,
+      "quota_reset_at": 0,
+      "token_based_billing": true,
+      "remaining": 0,
+      "entitlement": 0
+    },
+    "premium_interactions": {
+      "overage_count": 0,
+      "overage_permitted": true,
+      "percent_remaining": 8.0,
+      "quota_id": "premium_interactions",
+      "quota_remaining": 323.4,
+      "unlimited": false,
+      "timestamp_utc": "2026-06-10T12:01:14.062Z",
+      "has_quota": true,
+      "quota_reset_at": 0,
+      "token_based_billing": true,
+      "remaining": 323,
+      "entitlement": 4000
+    }
+  }
+}
