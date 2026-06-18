@@ -27,3 +27,26 @@ are left for the user to confirm at their convenience. None of the
 underlying code paths are untested: they're covered by unit tests
 (`AuthTests`, `BackoffPolicyTests`) or by the equivalent fixture-based
 checks above.
+
+## Publish to Time (Mattermost custom status)
+
+Added after v0.1.0. Design + decisions in `docs/TIME_INTEGRATION_PLAN.md`;
+popover redesign in `docs/POPOVER_UX_PLAN.md`. Pure logic (template rendering,
+request building, emoji parsing, used/remaining rounding, username parsing,
+change-only cache, 401 mapping) is covered by `TimeIntegrationTests` (17
+tests). The following need a live Time session token (`MMAUTHTOKEN`) and are
+for the user to confirm — they involve the corp server and a real credential,
+so they're not automated:
+
+| # | Case | Expected | Result | Notes |
+|---|---|---|---|---|
+| T1 | Enable + paste valid token, press Connect | Connection chip turns green `● @username` within ~2 s; status republishes | PENDING | Needs a real `MMAUTHTOKEN`. |
+| T2 | Existing emoji preserved | The status emoji you had set in Time is unchanged; only the text changes | PENDING | If no custom status was set, falls back to `robot_face` once. |
+| T3 | Change-only updates | Repeated refreshes at the same percent make no API call; the status updates only when the integer percent (or template) changes | PENDING | "Copy diagnostics" logs a line per actual publish. |
+| T4 | Unlimited plan | No status is published (no percent to report); preview line is hidden | PENDING | Guard skips `.unlimited`/`.unknown`. |
+| T5 | Paste invalid/garbage token | Connection chip turns red `● Session expired` with a message below the field; integration stays enabled | PENDING | 401/403 → `TimeError.unauthorized` → `.invalid(message:)`. |
+| T6 | Type template without pressing Return, close & reopen popover | Edit is kept (no `.onAppear` reset); preview line matches the new text | PENDING | Regression test for the original "template not saved" bug. |
+| T7 | Pause typing in template field | ~2 s after the last keystroke, status republishes once with the new text | PENDING | "Copy diagnostics" logs one publish per pause, not per keystroke. |
+| T8 | Click "Publish now" | Time updates immediately even if the percent/template hasn't changed; the "Published … · just now" line refreshes | PENDING | Bypasses the change-only cache via `force: true`. |
+| T9 | Click "Forget token" | Connection chip turns gray `● No token`; token input reappears; no further publishes occur | PENDING | Keychain entry and publish cache are cleared. |
+| T10 | Reopen popover with an expired token | Connection chip flips to red `● Session expired` within ~2 s of opening, without waiting for the next publish | PENDING | `verifyTimeTokenIfStale()`, throttled to once/hour. |

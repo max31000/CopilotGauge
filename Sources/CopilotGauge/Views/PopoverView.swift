@@ -5,6 +5,9 @@ import AppKit
 struct PopoverView: View {
     @ObservedObject var appState: AppState
 
+    @State private var timeTokenField = ""
+    @State private var showTokenField = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("GitHub Copilot")
@@ -22,12 +25,18 @@ struct PopoverView: View {
             settingsSection
 
             Divider()
+            timeSection
+
+            Divider()
             footer
         }
         .padding(16)
-        .frame(width: 280)
+        .frame(width: 300)
         .onAppear {
-            Task { await appState.refresh() }
+            Task {
+                await appState.refresh()
+                await appState.verifyTimeTokenIfStale()
+            }
         }
     }
 
@@ -151,15 +160,11 @@ struct PopoverView: View {
                 .font(.caption)
                 .foregroundStyle(.red)
         }
-        if let lastFetchDate = appState.lastFetchDate {
-            Text("Updated \(relativeFormatter.localizedString(for: lastFetchDate, relativeTo: Date()))")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
     }
 
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 4) {
+            sectionLabel("Settings")
             Toggle("Launch at login", isOn: Binding(
                 get: { appState.launchAtLogin },
                 set: { appState.setLaunchAtLogin($0) }
@@ -173,9 +178,160 @@ struct PopoverView: View {
                 get: { appState.lowQuotaNotificationsEnabled },
                 set: { appState.setLowQuotaNotificationsEnabled($0) }
             ))
+            Toggle("Show Copilot mark in icon", isOn: Binding(
+                get: { appState.showCopilotMark },
+                set: { appState.setShowCopilotMark($0) }
+            ))
         }
         .toggleStyle(.switch)
         .font(.caption)
+    }
+
+    private var timeSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                sectionLabel("Time status")
+                Spacer()
+                connectionChip
+            }
+
+            Toggle("Publish quota to Time", isOn: Binding(
+                get: { appState.timeIntegrationEnabled },
+                set: { appState.setTimeIntegrationEnabled($0) }
+            ))
+            .toggleStyle(.switch)
+
+            if appState.timeIntegrationEnabled {
+                VStack(alignment: .leading, spacing: 6) {
+                    templateField
+
+                    if let preview = templatePreview {
+                        Text(preview)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text("Variables: {used_percentage}, {remaining_percentage}")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+
+                    publishStatusRow
+                    tokenArea
+                }
+                .padding(.leading, 4)
+            }
+        }
+        .font(.caption)
+    }
+
+    // MARK: - Time section subviews
+
+    @ViewBuilder
+    private var connectionChip: some View {
+        switch appState.timeConnection {
+        case .noToken:
+            chip(text: "No token", color: .secondary)
+        case .verifying:
+            chip(text: "Checking…", color: .secondary)
+        case let .connected(username):
+            chip(text: "@\(username)", color: .green)
+        case .invalid:
+            chip(text: "Session expired", color: .red)
+        }
+    }
+
+    private func chip(text: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(color)
+                .frame(width: 6, height: 6)
+            Text(text)
+        }
+        .font(.caption2)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(Capsule().fill(color.opacity(0.15)))
+        .foregroundStyle(color)
+    }
+
+    private var templateField: some View {
+        TextField("Status template", text: Binding(
+            get: { appState.timeStatusTemplate },
+            set: { appState.setTimeStatusTemplate($0) }
+        ))
+        .textFieldStyle(.roundedBorder)
+    }
+
+    private var templatePreview: String? {
+        guard let (used, remaining) = appState.currentUsedRemaining() else { return nil }
+        let rendered = StatusTemplate.render(appState.timeStatusTemplate, used: used, remaining: remaining)
+        return "Preview: \(rendered)"
+    }
+
+    private var publishStatusRow: some View {
+        HStack {
+            if let last = appState.timeLastPublished {
+                Text("\u{2713} Published \u{201C}\(last.text)\u{201D} \u{00B7} \(relativeFormatter.localizedString(for: last.date, relativeTo: Date()))")
+            } else {
+                Text("Not published yet")
+            }
+            Spacer()
+            Button("Publish now") {
+                Task { await appState.publishToTimeIfNeeded(force: true) }
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private var tokenArea: some View {
+        switch appState.timeConnection {
+        case .connected where !showTokenField:
+            HStack(spacing: 4) {
+                Button("Change token…") { showTokenField = true }
+                Text("\u{00B7}")
+                    .foregroundStyle(.secondary)
+                Button("Forget token") {
+                    appState.forgetTimeToken()
+                    timeTokenField = ""
+                    showTokenField = false
+                }
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
+            .font(.caption2)
+        default:
+            tokenInputArea
+        }
+    }
+
+    private var tokenInputArea: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if case let .invalid(message) = appState.timeConnection {
+                Text(message)
+                    .font(.caption2)
+                    .foregroundStyle(.red)
+            }
+            HStack(spacing: 6) {
+                SecureField("Paste MMAUTHTOKEN", text: $timeTokenField)
+                    .textFieldStyle(.roundedBorder)
+                if appState.timeConnection == .verifying {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Button("Connect") {
+                        let token = timeTokenField
+                        timeTokenField = ""
+                        showTokenField = false
+                        Task { await appState.connectTime(token: token) }
+                    }
+                    .disabled(timeTokenField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            Text("Time in browser \u{2192} DevTools \u{2192} Application \u{2192} Cookies \u{2192} MMAUTHTOKEN")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
     }
 
     private var footer: some View {
@@ -201,6 +357,12 @@ struct PopoverView: View {
 
     // MARK: - Helpers
 
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+    }
+
     private func primaryQuota(of payload: UsagePayload) -> (id: String, snapshot: QuotaSnapshot)? {
         UsageParser.primaryQuota(of: payload)
     }
@@ -225,7 +387,11 @@ struct PopoverView: View {
         formatter.dateStyle = .long
         formatter.timeStyle = .none
 
-        return "Resets \(formatter.string(from: resetDate))"
+        var text = "Resets \(formatter.string(from: resetDate))"
+        if let lastFetchDate = appState.lastFetchDate {
+            text += " \u{00B7} updated \(relativeFormatter.localizedString(for: lastFetchDate, relativeTo: Date()))"
+        }
+        return text
     }
 
     private var relativeFormatter: RelativeDateTimeFormatter {
