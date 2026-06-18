@@ -1,0 +1,44 @@
+name: Release
+
+# Tag a commit (e.g. `git tag v0.2.0 && git push origin v0.2.0`) to build the
+# app, zip it, and publish a GitHub Release with the zip attached.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derive version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: swift test
+
+      - name: Build app
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: make app
+
+      - name: Zip app
+        run: |
+          ditto -c -k --keepParent CopilotGauge.app \
+            "CopilotGauge-${{ steps.version.outputs.version }}.zip"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "CopilotGauge-${{ steps.version.outputs.version }}.zip" \
+            --title "CopilotGauge $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes-file .github/RELEASE_NOTES_HEADER.md

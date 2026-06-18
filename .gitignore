@@ -2,3 +2,7 @@
 *.app
 .DS_Store
 .swiftpm/
+
+# Intermediate iconset — regenerated from assets/AppIcon-1024.png via sips/iconutil.
+# The master PNG and the built AppIcon.icns are committed; this folder is not.
+assets/AppIcon.iconset/

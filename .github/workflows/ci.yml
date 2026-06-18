@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    # macos-26 ships Xcode 26 / the macOS 26 SDK, so the binary links against
+    # SDK 26 and picks up the Liquid Glass appearance. Switch to macos-15 if
+    # the macos-26 runner image is not available on your plan (the app still
+    # builds; it just links an older SDK).
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          echo "SDK: $(xcrun --show-sdk-version)"
+
+      - name: Build
+        run: swift build -v
+
+      - name: Test
+        # Plain `swift test` works on the runner (full Xcode → XCTest +
+        # Swift Testing available). The scripts/test.sh wrapper is only needed
+        # on Command Line Tools-only machines.
+        run: swift test
